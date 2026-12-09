@@ -35,7 +35,6 @@ from .api import (
 from .const import (
     CONF_CLIENTS,
     CONF_SCAN_INTERVAL_MINUTES,
-    DEFAULT_HOST,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL_MINUTES,
     DOMAIN,
@@ -64,7 +63,11 @@ INTERVAL_SELECTOR = NumberSelector(
 def _user_schema(defaults: Mapping[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
-            vol.Required(CONF_HOST, default=defaults.get(CONF_HOST, DEFAULT_HOST)): str,
+            (
+                vol.Required(CONF_HOST, default=defaults[CONF_HOST])
+                if defaults.get(CONF_HOST)
+                else vol.Required(CONF_HOST)
+            ): str,
             vol.Required(CONF_PORT, default=defaults.get(CONF_PORT, DEFAULT_PORT)): PORT_SELECTOR,
             vol.Required(vol.Secret(CONF_USERNAME), default=defaults.get(CONF_USERNAME, "")): str,
             vol.Required(vol.Secret(CONF_PASSWORD)): PASSWORD_SELECTOR,

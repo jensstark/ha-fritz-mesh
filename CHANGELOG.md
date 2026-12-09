@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 0.1.1 - 2026-12-09
+
+### Fixed
+- The host field no longer suggests `fritz.box`: on networks where that name
+  resolves to a public address the connection hung for 60 s and the dialog
+  ended with "Unknown error occurred". Requests now time out after 15 s, so an
+  unreachable host shows "Cannot connect".
+
 ## 0.1.0 - 2026-12-09
 
 ### Added

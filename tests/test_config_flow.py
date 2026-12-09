@@ -125,3 +125,13 @@ async def test_options_flow_without_data(
         {CONF_SCAN_INTERVAL_MINUTES: 5, CONF_CLIENTS: [GONE]},
     )
     assert entry.options[CONF_CLIENTS] == {GONE: "gone"}
+
+
+async def test_user_step_suggests_no_host(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    schema = result["data_schema"]
+    assert schema is not None
+    # Without a default the host is required: a name like fritz.box may resolve
+    # to a public address and hang the dialog.
+    with pytest.raises(Exception, match="host"):
+        schema({CONF_PORT: 49000, CONF_USERNAME: USER, CONF_PASSWORD: PASSWORD})

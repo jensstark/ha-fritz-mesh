@@ -9,11 +9,12 @@ from homeassistant.const import Platform
 DOMAIN: Final = "fritz_mesh"
 PLATFORMS: Final = [Platform.SENSOR]
 
-DEFAULT_HOST: Final = "fritz.box"
 DEFAULT_PORT: Final = 49000
 # Building the connection reads the TR-064 descriptions (about 5 s); the mesh list
 # itself takes 7-8 s on a FRITZ!Box 7590 with 57 nodes.
-REQUEST_TIMEOUT: Final = 60
+# Seconds per connect/read; the mesh list arrives within ~8 s, so a box that
+# does not answer fails the config flow quickly instead of hanging for a minute.
+REQUEST_TIMEOUT: Final = 15
 
 CONF_SCAN_INTERVAL_MINUTES: Final = "scan_interval_minutes"
 DEFAULT_SCAN_INTERVAL_MINUTES: Final = 5
