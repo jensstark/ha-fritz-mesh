@@ -1,0 +1,129 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit der FRITZ!Box verbinden",
+        "description": "Der Mesh-Master (FRITZ!Box) wird über TR-064 gelesen. Das Lesen der Mesh-Liste dauert 10 bis 15 Sekunden.",
+        "data": {
+          "host": "Host",
+          "port": "TR-064-Port",
+          "username": "Benutzername",
+          "password": "Kennwort"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse der FRITZ!Box, z. B. fritz.box",
+          "port": "49000, sofern nicht geändert",
+          "username": "Ein FRITZ!Box-Benutzer, der das Heimnetz lesen darf, z. B. der von FRITZ!Box Tools"
+        }
+      },
+      "clients": {
+        "title": "Clients auswählen",
+        "description": "Gefunden: {access_points} Access Points und {clients} WLAN-Clients. Wähle die Clients, die Sensoren für Access Point, Band, Signal und Datenrate bekommen. Das lässt sich später in den Optionen ändern.",
+        "data": {
+          "clients": "Clients"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neu anmelden",
+        "description": "Die FRITZ!Box {host} hat die Anmeldung abgelehnt. Gib Benutzername und Kennwort erneut ein.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Kennwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die FRITZ!Box ist nicht erreichbar oder beantwortet keine TR-064-Anfragen.",
+      "invalid_auth": "Benutzername oder Kennwort falsch, oder dem Benutzer fehlen Rechte.",
+      "no_mesh": "Das Gerät liefert keine brauchbare Mesh-Liste (ist es der Mesh-Master?).",
+      "wrong_device": "Das ist eine andere FRITZ!Box als die dieses Eintrags.",
+      "unknown": "Unerwarteter Fehler, siehe Protokoll."
+    },
+    "abort": {
+      "already_configured": "Diese FRITZ!Box ist bereits eingerichtet.",
+      "reauth_successful": "Neu angemeldet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FRITZ!Mesh-Optionen",
+        "description": "Derzeit sind {clients} WLAN-Clients bekannt. Wird ein Client abgewählt, werden seine Sensoren gelöscht.",
+        "data": {
+          "scan_interval_minutes": "Abfrageintervall",
+          "clients": "Clients mit Sensoren"
+        }
+      }
+    }
+  },
+  "device": {
+    "clients": {
+      "name": "WLAN-Clients"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clients_2_4_ghz": {
+        "name": "WLAN-Clients 2,4 GHz"
+      },
+      "clients_5_ghz": {
+        "name": "WLAN-Clients 5 GHz"
+      },
+      "clients_6_ghz": {
+        "name": "WLAN-Clients 6 GHz"
+      },
+      "backhaul": {
+        "name": "Backhaul",
+        "state": {
+          "lan": "LAN",
+          "wlan": "WLAN"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Verbunden mit"
+          },
+          "links": {
+            "name": "Verbindungen"
+          }
+        }
+      },
+      "backhaul_signal": {
+        "name": "Backhaul {radio} Signal"
+      },
+      "backhaul_data_rate": {
+        "name": "Backhaul {radio} Datenrate"
+      },
+      "backhaul_lan_data_rate": {
+        "name": "Backhaul LAN Datenrate"
+      },
+      "client_access_point": {
+        "name": "{client} Access Point"
+      },
+      "client_band": {
+        "name": "{client} Band",
+        "state": {
+          "2_4_ghz": "2,4 GHz",
+          "5_ghz": "5 GHz",
+          "6_ghz": "6 GHz"
+        }
+      },
+      "client_signal": {
+        "name": "{client} Signal"
+      },
+      "client_data_rate": {
+        "name": "{client} Datenrate"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "Die FRITZ!Box hat die Anmeldung abgelehnt."
+    },
+    "cannot_connect": {
+      "message": "Die FRITZ!Box ist nicht erreichbar: {error}"
+    },
+    "invalid_data": {
+      "message": "Die Mesh-Liste ist nicht lesbar: {error}"
+    }
+  }
+}

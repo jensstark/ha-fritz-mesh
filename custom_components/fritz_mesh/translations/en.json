@@ -1,0 +1,129 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the FRITZ!Box",
+        "description": "The mesh master (FRITZ!Box) is read through TR-064. Reading the mesh list takes 10 to 15 seconds.",
+        "data": {
+          "host": "Host",
+          "port": "TR-064 port",
+          "username": "User name",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the FRITZ!Box, e.g. fritz.box",
+          "port": "49000 unless changed",
+          "username": "A FRITZ!Box user allowed to read the home network, e.g. the one used by FRITZ!Box Tools"
+        }
+      },
+      "clients": {
+        "title": "Choose clients",
+        "description": "Found {access_points} access points and {clients} WLAN clients. Choose the clients that get sensors for access point, band, signal and data rate. You can change this later in the options.",
+        "data": {
+          "clients": "Clients"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The FRITZ!Box {host} refused the login. Enter the user name and password again.",
+        "data": {
+          "username": "User name",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The FRITZ!Box cannot be reached or does not answer TR-064 requests.",
+      "invalid_auth": "User name or password is wrong, or the user lacks the needed rights.",
+      "no_mesh": "The device returned no usable mesh list (is it the mesh master?).",
+      "wrong_device": "This is a different FRITZ!Box than the one of this entry.",
+      "unknown": "Unexpected error, see the log."
+    },
+    "abort": {
+      "already_configured": "This FRITZ!Box is already set up.",
+      "reauth_successful": "Logged in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FRITZ!Mesh options",
+        "description": "{clients} WLAN clients are currently known. Removing a client deletes its sensors.",
+        "data": {
+          "scan_interval_minutes": "Polling interval",
+          "clients": "Clients with sensors"
+        }
+      }
+    }
+  },
+  "device": {
+    "clients": {
+      "name": "WLAN clients"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "clients_2_4_ghz": {
+        "name": "WLAN clients 2.4 GHz"
+      },
+      "clients_5_ghz": {
+        "name": "WLAN clients 5 GHz"
+      },
+      "clients_6_ghz": {
+        "name": "WLAN clients 6 GHz"
+      },
+      "backhaul": {
+        "name": "Backhaul",
+        "state": {
+          "lan": "LAN",
+          "wlan": "WLAN"
+        },
+        "state_attributes": {
+          "parent": {
+            "name": "Connected to"
+          },
+          "links": {
+            "name": "Links"
+          }
+        }
+      },
+      "backhaul_signal": {
+        "name": "Backhaul {radio} signal"
+      },
+      "backhaul_data_rate": {
+        "name": "Backhaul {radio} data rate"
+      },
+      "backhaul_lan_data_rate": {
+        "name": "Backhaul LAN data rate"
+      },
+      "client_access_point": {
+        "name": "{client} access point"
+      },
+      "client_band": {
+        "name": "{client} band",
+        "state": {
+          "2_4_ghz": "2.4 GHz",
+          "5_ghz": "5 GHz",
+          "6_ghz": "6 GHz"
+        }
+      },
+      "client_signal": {
+        "name": "{client} signal"
+      },
+      "client_data_rate": {
+        "name": "{client} data rate"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "The FRITZ!Box refused the login."
+    },
+    "cannot_connect": {
+      "message": "The FRITZ!Box cannot be reached: {error}"
+    },
+    "invalid_data": {
+      "message": "The mesh list cannot be read: {error}"
+    }
+  }
+}

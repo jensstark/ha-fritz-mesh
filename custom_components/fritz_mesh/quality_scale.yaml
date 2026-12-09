@@ -1,0 +1,98 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration provides no actions.
+  appropriate-polling:
+    status: done
+    comment: Default every 5 minutes (the mesh list takes 7-8 s to read), adjustable in the options.
+  brands:
+    status: done
+    comment: Local brand images in brand/.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: done
+    comment: fritzconnection, the library of the built-in FRITZ!Box Tools integration, unpinned so the installed version is used.
+  docs-actions:
+    status: exempt
+    comment: The integration provides no actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup:
+    status: done
+    comment: CoordinatorEntity; access point sensors are added when the mesh list shows them.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup:
+    status: exempt
+    comment: >-
+      Setup deliberately does not contact the FRITZ!Box: the first refresh runs in the
+      background after Home Assistant has started, so the start is not delayed by 10-15 s.
+  unique-config-entry:
+    status: done
+    comment: The MAC address of the mesh master is the unique ID.
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration provides no actions.
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: Handled by DataUpdateCoordinator.
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery-update-info:
+    status: exempt
+    comment: FRITZ!Box Tools already handles SSDP discovery of FRITZ!Boxes.
+  discovery:
+    status: exempt
+    comment: FRITZ!Box Tools already handles SSDP discovery of FRITZ!Boxes.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices: done
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: Client sensors are only created for the clients chosen in the options.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow:
+    status: todo
+    comment: Host changes need removing and re-adding the entry for now.
+  repair-issues:
+    status: exempt
+    comment: A refused login starts the reauthentication flow; nothing else needs user action.
+  stale-devices:
+    status: todo
+    comment: A repeater removed from the mesh keeps its (unavailable) device until deleted by hand.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: fritzconnection is synchronous; all calls run in the executor.
+  inject-websession:
+    status: exempt
+    comment: fritzconnection uses its own requests session.
+  strict-typing: done

@@ -1,0 +1,6 @@
+# Pinned to the versions the test suite was verified with.
+pytest-homeassistant-custom-component==0.13.375
+pytest-cov==7.1.0
+mypy==2.4.1
+ruff==0.17.6
+fritzconnection==1.15.1
