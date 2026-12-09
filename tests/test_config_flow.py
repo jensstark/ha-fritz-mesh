@@ -15,7 +15,7 @@ import requests
 
 from custom_components.fritz_mesh.const import CONF_CLIENTS, CONF_SCAN_INTERVAL_MINUTES, DOMAIN
 
-from .conftest import COOKIT, ENTRY_DATA, HOST, MASTER_MAC, PASSWORD, USER, WARP, FakeBox
+from .conftest import COOKIT, ENTRY_DATA, GONE, HOST, MASTER_MAC, PASSWORD, USER, WARP, FakeBox
 
 USER_INPUT: dict[str, Any] = {
     CONF_HOST: f" {HOST} ",
@@ -34,7 +34,7 @@ async def test_user_flow(hass: HomeAssistant, box: FakeBox) -> None:
     assert result["step_id"] == "clients"
     assert result["description_placeholders"] == {"access_points": "4", "clients": "45"}
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CLIENTS: [WARP.lower(), COOKIT]}
+        result["flow_id"], {CONF_CLIENTS: [WARP, COOKIT]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "fritzbox"
@@ -104,7 +104,7 @@ async def test_options_flow(hass: HomeAssistant, init_entry: MockConfigEntry, bo
     assert result["description_placeholders"] == {"clients": "45"}
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_SCAN_INTERVAL_MINUTES: 10.0, CONF_CLIENTS: [WARP, "02:00:00:00:ff:ff"]},
+        {CONF_SCAN_INTERVAL_MINUTES: 10.0, CONF_CLIENTS: [WARP, GONE]},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert init_entry.options == {
@@ -122,6 +122,6 @@ async def test_options_flow_without_data(
     assert result["description_placeholders"] == {"clients": "0"}
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_SCAN_INTERVAL_MINUTES: 5, CONF_CLIENTS: ["02:00:00:00:00:77"]},
+        {CONF_SCAN_INTERVAL_MINUTES: 5, CONF_CLIENTS: [GONE]},
     )
-    assert entry.options[CONF_CLIENTS] == {"02:00:00:00:00:77": "02:00:00:00:00:77"}
+    assert entry.options[CONF_CLIENTS] == {GONE: "gone"}
