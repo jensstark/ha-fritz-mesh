@@ -24,7 +24,7 @@ _LOGGER = logging.getLogger(__name__)
 type FritzMeshConfigEntry = ConfigEntry[FritzMeshCoordinator]
 
 
-class FritzMeshCoordinator(DataUpdateCoordinator[MeshData]):
+class FritzMeshCoordinator(DataUpdateCoordinator[MeshData | None]):
     """Reads the mesh list of one FRITZ!Box.
 
     The first refresh is started in the background once Home Assistant has
