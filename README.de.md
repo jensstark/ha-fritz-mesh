@@ -56,7 +56,7 @@ Je Access Point (FRITZ!Box und jeder Repeater) ein Gerät:
 | Entität | Bedeutung |
 |---|---|
 | WLAN-Clients 2,4 GHz / 5 GHz / 6 GHz | Verbundene Clients je Band, das der Access Point anbietet |
-| Backhaul | Nur Repeater: `lan` oder `wlan`; Attribute: verbunden mit, Anzahl Verbindungen |
+| Backhaul | Nur Repeater: `lan` oder `wlan`; Attribute: verbunden mit, Anzahl Verbindungen. Ein Repeater, der per Kabel über einen Switch angebunden ist, zählt als `lan`; übergeordnet ist der Mesh-Knoten hinter dem Switch. Wechselt ein Repeater von WLAN auf LAN, bleiben seine alten WLAN-Backhaul-Sensoren nicht verfügbar; sie lassen sich löschen. |
 | Backhaul *Funk* Signal | WLAN-Backhaul je Funkverbindung (z. B. „5 GHz (2)“ für das zweite 5-GHz-Funkmodul): Signal in dBm, wie der übergeordnete Knoten den Repeater empfängt; Attribut `signal_repeater` für die Gegenrichtung |
 | Backhaul *Funk* Datenrate / Backhaul LAN Datenrate | Mbit/s zum Repeater; Attribut `upload` für die Gegenrichtung |
 

@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## 0.1.2 - 2026-12-12
+
+### Fixed
+- A repeater connected by LAN through a switch (or any other device outside the
+  mesh) now shows the backhaul `lan` with the FRITZ!Box as parent and the rate of
+  its own LAN port. Before, only a cable straight to a mesh node counted, so such
+  a repeater had no backhaul at all. This also works when the FRITZ!Box lists the
+  switch below the repeater and does not mark the repeater's port as upstream. A
+  device plugged into a repeater that leads nowhere else is not taken for its
+  backhaul.
+
+### Added
+- Diagnostics list the LAN ports of every access point (port, upstream flag,
+  kind of neighbour: master, slave or other device), without names or addresses.
+
 ## 0.1.1 - 2026-12-09
 
 ### Fixed

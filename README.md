@@ -53,7 +53,7 @@ One device per access point (FRITZ!Box and every repeater):
 | Entity | Meaning |
 |---|---|
 | WLAN clients 2.4 GHz / 5 GHz / 6 GHz | Connected clients per band the access point serves |
-| Backhaul | Repeaters only: `lan` or `wlan`; attributes: node it is connected to, number of links |
+| Backhaul | Repeaters only: `lan` or `wlan`; attributes: node it is connected to, number of links. A repeater cabled through a switch counts as `lan` with the mesh node behind the switch as parent. When a repeater moves from WLAN to LAN, its old WLAN backhaul sensors stay unavailable; delete them if you do not need them. |
 | Backhaul *radio* signal | WLAN backhaul, per radio (e.g. "5 GHz (2)" for the second 5 GHz radio): signal in dBm as the node above receives the repeater; attribute `signal_repeater` for the other direction |
 | Backhaul *radio* data rate / Backhaul LAN data rate | Mbit/s towards the repeater; attribute `upload` for the other direction |
 

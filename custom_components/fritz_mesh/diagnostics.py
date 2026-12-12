@@ -62,6 +62,15 @@ async def async_get_config_entry_diagnostics(
                     }
                     for u in ap.uplinks
                 ],
+                "lan_ports": [
+                    {
+                        "interface": p.interface,
+                        "is_upstream": p.is_upstream,
+                        "neighbor": p.neighbor,
+                        "connected": p.connected,
+                    }
+                    for p in ap.lan_ports
+                ],
             }
             for ap in data.access_points.values()
         ],

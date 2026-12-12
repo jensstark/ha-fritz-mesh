@@ -89,6 +89,16 @@ class Uplink:
     rate_up: float | None
 
 
+@dataclass(frozen=True, slots=True)
+class LanPort:
+    """One LAN link of an access point, as the mesh list reports it (for diagnostics)."""
+
+    interface: str
+    is_upstream: bool | None
+    neighbor: str
+    connected: bool
+
+
 @dataclass(slots=True)
 class AccessPoint:
     """The FRITZ!Box or a repeater of the mesh."""
@@ -101,6 +111,7 @@ class AccessPoint:
     bands: list[str] = field(default_factory=list)
     clients: dict[str, int] = field(default_factory=dict)
     uplinks: list[Uplink] = field(default_factory=list)
+    lan_ports: list[LanPort] = field(default_factory=list)
 
     @property
     def backhaul(self) -> str | None:
@@ -249,6 +260,7 @@ def parse_mesh(data: Mapping[str, Any]) -> MeshData:
     wlan_clients: dict[str, str] = {}
     counted: dict[str, set[tuple[str, str]]] = {}
     seen: set[str] = set()
+    lan_links: list[_RawLanLink] = []
     for node in nodes_list:
         for interface in node.get("node_interfaces") or []:
             for link in interface.get("node_links") or []:
@@ -276,6 +288,7 @@ def parse_mesh(data: Mapping[str, Any]) -> MeshData:
                         mac_of=mac_of,
                     )
                 else:
+                    lan_links.append((link, node_1, if_1, node_2, if_2, connected))
                     _lan_link(
                         link,
                         side_1=(node_1, if_1),
@@ -284,6 +297,8 @@ def parse_mesh(data: Mapping[str, Any]) -> MeshData:
                         access_points=access_points,
                         mac_of=mac_of,
                     )
+
+    _lan_ports_and_indirect_uplinks(lan_links, access_points=access_points, mac_of=mac_of)
 
     for node in nodes_list:
         mac = mac_of(node)
@@ -419,6 +434,128 @@ def _lan_link(
             )
         )
         return
+
+
+_Raw = Mapping[str, Any]
+_RawLanLink = tuple[_Raw, _Raw, _Raw, _Raw, _Raw, bool]
+
+
+def _is_port(interface: Mapping[str, Any]) -> bool:
+    """Tell whether the interface is a real LAN port (not the internal LANBridge)."""
+    name = str(interface.get("name") or "").upper()
+    return interface.get("type") == "LAN" and "BRIDGE" not in name
+
+
+def _lan_ports_and_indirect_uplinks(
+    lan_links: list[_RawLanLink],
+    *,
+    access_points: dict[str, AccessPoint],
+    mac_of: Callable[[Mapping[str, Any]], str],
+) -> None:
+    """Record LAN ports and find LAN backhauls that run through devices outside the mesh.
+
+    A repeater plugged into an unmanaged or managed switch has its LAN link to the
+    switch, not to a mesh node, and the FRITZ!Box may even list the switch below the
+    repeater (the port is then not marked upstream). A repeater without a connected
+    uplink is connected by LAN when one of its LAN ports leads, through devices
+    outside the mesh, to a mesh node (that node is the parent), or when the port is
+    marked upstream (the device at the other end is the parent). A port that leads
+    nowhere and is not upstream is taken for a client plugged into the repeater.
+    """
+    neighbors: dict[str, list[tuple[Mapping[str, Any], Mapping[str, Any], bool]]] = {}
+    for link, node_1, if_1, node_2, if_2, connected in lan_links:
+        uid_1, uid_2 = str(node_1.get("uid")), str(node_2.get("uid"))
+        neighbors.setdefault(uid_1, []).append((node_2, link, connected))
+        neighbors.setdefault(uid_2, []).append((node_1, link, connected))
+        for own, own_if, other in ((node_1, if_1, node_2), (node_2, if_2, node_1)):
+            ap = access_points.get(mac_of(own))
+            if ap is None or not _is_port(own_if):
+                continue
+            other_ap = access_points.get(mac_of(other))
+            ap.lan_ports.append(
+                LanPort(
+                    interface=str(own_if.get("name") or ""),
+                    is_upstream=own_if.get("is_upstream"),
+                    neighbor=other_ap.role if other_ap else "other",
+                    connected=connected,
+                )
+            )
+
+    # (rank, uplink) per repeater; the best candidate wins
+    candidates: dict[str, tuple[tuple[int, int], Uplink]] = {}
+    for link, node_1, if_1, node_2, if_2, connected in lan_links:
+        if not connected:
+            continue
+        sides = ((node_1, if_1, node_2, False), (node_2, if_2, node_1, True))
+        for repeater, rep_if, other, swap in sides:
+            ap = access_points.get(mac_of(repeater))
+            if ap is None or ap.role != ROLE_SLAVE or not _is_port(rep_if):
+                continue
+            if access_points.get(mac_of(other)) is not None:
+                continue  # direct link to a mesh node: handled by _lan_link
+            if any(u.connected for u in ap.uplinks):
+                continue
+            parent = _mesh_node_behind(
+                other,
+                exclude=str(repeater.get("uid")),
+                neighbors=neighbors,
+                access_points=access_points,
+                mac_of=mac_of,
+            )
+            if parent is None and not rep_if.get("is_upstream"):
+                continue  # a client plugged into the repeater, not its way to the mesh
+            parent_mac = parent.mac if parent else mac_of(other)
+            parent_name = parent.name if parent else _node_name(other, parent_mac)
+            rx, tx = ("rx", "tx") if not swap else ("tx", "rx")
+            uplink = Uplink(
+                key=BACKHAUL_LAN,
+                kind=BACKHAUL_LAN,
+                band=None,
+                parent_mac=parent_mac,
+                parent_name=parent_name,
+                connected=True,
+                signal=None,
+                signal_repeater=None,
+                rate_down=_rate(link.get(f"cur_data_rate_{tx}")),
+                rate_up=_rate(link.get(f"cur_data_rate_{rx}")),
+            )
+            rank = (int(parent is not None), int(bool(rep_if.get("is_upstream"))))
+            best = candidates.get(ap.mac)
+            if best is None or rank > best[0]:
+                candidates[ap.mac] = (rank, uplink)
+    for mac, (_rank, uplink) in candidates.items():
+        access_points[mac].uplinks.append(uplink)
+
+
+def _mesh_node_behind(
+    start: Mapping[str, Any],
+    *,
+    exclude: str,
+    neighbors: Mapping[str, list[tuple[Mapping[str, Any], Mapping[str, Any], bool]]],
+    access_points: Mapping[str, AccessPoint],
+    mac_of: Callable[[Mapping[str, Any]], str],
+) -> AccessPoint | None:
+    """Find the nearest mesh node over connected LAN links, preferring the master."""
+    queue = [start]
+    visited = {exclude, str(start.get("uid"))}
+    found: list[AccessPoint] = []
+    while queue and not found:
+        next_queue = []
+        for node in queue:
+            for other, _link, connected in neighbors.get(str(node.get("uid")), []):
+                uid = str(other.get("uid"))
+                if not connected or uid in visited:
+                    continue
+                visited.add(uid)
+                ap = access_points.get(mac_of(other))
+                if ap is not None:
+                    found.append(ap)
+                else:
+                    next_queue.append(other)
+        queue = next_queue
+    if not found:
+        return None
+    return next((ap for ap in found if ap.role == ROLE_MASTER), found[0])
 
 
 class FritzMeshApi:

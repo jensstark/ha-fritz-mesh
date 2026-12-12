@@ -25,6 +25,13 @@ async def test_diagnostics(hass: HomeAssistant, init_entry: MockConfigEntry) -> 
     assert roles == ["master", "slave", "slave", "slave"]
     wlan = next(ap for ap in mesh["access_points"] if ap["backhaul"] == "wlan")
     assert [u["parent"] for u in wlan["uplinks"]] == ["node_3", "node_3", "node_3"]
+    lan = next(ap for ap in mesh["access_points"] if ap["backhaul"] == "lan")
+    assert {
+        "interface": "LAN:1",
+        "is_upstream": True,
+        "neighbor": "master",
+        "connected": True,
+    } in lan["lan_ports"]
 
 
 async def test_diagnostics_before_first_refresh(
